@@ -81,19 +81,20 @@
 
 ### 사용처 검색 결과 (왜 `views.py` · `models.py`인가)
 
-검색 범위: `catalog/` · `reservations/` · `bakery/` · `templates/` · `harness/`의 `.py` · `.html`
+검색 범위: 수정 전 코드의 `catalog/` · `reservations/` · `bakery/` · `templates/` · `harness/`(테스트 제외). 바꿀 코드의 이름과 관계 이름(`.ingredients` · `.stocks` · `.reviews`)을 검색했다.
 
 | 검색한 이름 | 정의 | 쓰는 곳 | 판단 |
 |---|---|---|---|
-| `product_list` (뷰) | `views.py:27` | `urls.py:9` | 목록 상품을 읽는 곳은 `views.py:29`뿐 → **고친다** |
-| `catalog:product_list` (주소 이름) | `urls.py:9` | `base.html:54`, `home.html:11 · 13`, `order_complete.html:20`, `product_detail.html:5`, `product_list.html:7 · 9` | 링크라 영향 없음 |
-| `ingredient_names` | `models.py:52` | `product_list.html:23` | `models.py` **고친다** |
-| `stock_total` | `models.py:60` | `product_list.html:24` | `models.py` **고친다** |
-| `rating_summary` | `models.py:66` | `product_list.html:27`, `product_detail.html:21` | `models.py` **고친다**, 상세도 확인 대상 |
+| `product_list` (뷰) | `catalog/views.py:27` | `catalog/urls.py:9` | 목록의 상품을 읽는 곳이 이 뷰다. 미리 읽기를 여기에 붙여야 한다 → **고친다** |
+| `catalog:product_list` (주소 이름) | `catalog/urls.py:9` | `base.html:54`, `home.html:11 · 13`, `order_complete.html:20`, `product_detail.html:5`, `product_list.html:7 · 9` | 링크라 영향 없음 |
+| `ingredient_names` | `catalog/models.py:52` | `product_list.html:23` | 안에서 `order_by`로 새 쿼리(`:54`) → **고친다** |
+| `stock_total` | `catalog/models.py:60` | `product_list.html:24` | 안에서 `filter`로 새 쿼리(`:62`) → **고친다** |
+| `rating_summary` | `catalog/models.py:66` | `product_list.html:27`(두 번), `product_detail.html:21` | 안에서 `filter`로 새 쿼리(`:68`) → **고친다**, 상세도 확인 대상 |
 
-- 상세는 재료 · 재고 · 리뷰를 `shop_views.py:24-26`에서 따로 읽는다 → 고치지 않는다.
-- `reservations/views.py:21`은 상품을 읽지만 세 속성을 쓰지 않는다.
-- `harness/`에서 나온 것(`harness_check.py:42`, `p1_product_list.py`)은 검증 도구의 파일 목록과 뮤테이션 문자열이라 앱의 사용처가 아니다.
+- 상품 상세는 재료 · 재고 · 리뷰를 `catalog/shop_views.py:24-26`에서 따로 읽는다 → 고치지 않는다.
+- `catalog/seeding.py:72 · 99 · 141`의 `.ingredients`는 데이터를 만들 때 쓰는 연결 표라 화면과 무관하다.
+- `harness/`와 `bakery/diagnostics.py`에서 나온 것은 검증 도구의 파일 목록 · 뮤테이션 문자열 · 설명 글이라 앱의 사용처가 아니다.
+- 결론: 검색 뒤에도 추천안은 같다(방법 A, 수정 파일 `catalog/views.py` · `catalog/models.py`). 검증 기준 `harness/CONTRACT-1.md` 「원인 분석 추천안」에도 같은 근거가 적혀 있다.
 
 ## 5. 지킬 기능 후보 (`notes/keep-1.md`에 적을 것)
 
