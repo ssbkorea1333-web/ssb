@@ -3,7 +3,11 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import models
-from django.db.models import Count, Sum
+from django.db.models import Count, Prefetch, Q, Sum
+
+# 화면에 반영하는 재고 · 리뷰의 조건. 미리 읽을 때와 그때그때 조회할 때 같이 쓴다.
+OPEN_STOCK = Q(store__is_open=True)
+VISIBLE_REVIEW = Q(is_hidden=False)
 
 
 class Category(models.Model):
@@ -48,10 +52,20 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
+    @staticmethod
+    def list_prefetches():
+        """목록에서 아래 세 속성이 쓰는 데이터를 상품 수와 무관한 쿼리 수로 미리 읽는다."""
+        return [
+            "ingredients",
+            Prefetch("stocks", queryset=Stock.objects.filter(OPEN_STOCK), to_attr="open_stocks"),
+            Prefetch("reviews", queryset=Review.objects.filter(VISIBLE_REVIEW), to_attr="visible_reviews"),
+        ]
+
     @property
     def ingredient_names(self):
         """재료 이름을 가나다순으로 최대 3개, 나머지는 '외 N개'로 줄인다. (요구사항 R3)"""
-        names = [i.name for i in self.ingredients.order_by("name")]
+        # order_by()는 미리 읽은 값을 버리고 다시 조회하므로 all()을 받아 여기서 정렬한다.
+        names = sorted(i.name for i in self.ingredients.all())
         if len(names) <= 3:
             return ", ".join(names)
         return f"{', '.join(names[:3])} 외 {len(names) - 3}개"
@@ -59,13 +73,19 @@ class Product(models.Model):
     @property
     def stock_total(self):
         """영업 중인 매장의 재고만 더한다. 휴업 매장 재고는 팔 수 없으므로 빼야 한다. (요구사항 R4)"""
-        total = self.stocks.filter(store__is_open=True).aggregate(total=Sum("quantity"))["total"]
+        if hasattr(self, "open_stocks"):
+            return sum(stock.quantity for stock in self.open_stocks)
+        total = self.stocks.filter(OPEN_STOCK).aggregate(total=Sum("quantity"))["total"]
         return total or 0
 
     @property
     def rating_summary(self):
         """숨김 리뷰를 뺀 평균 별점을 소수 첫째 자리까지(둘째 자리에서 반올림) 보여 준다. (요구사항 R5)"""
-        agg = self.reviews.filter(is_hidden=False).aggregate(total=Sum("rating"), count=Count("id"))
+        if hasattr(self, "visible_reviews"):
+            ratings = [review.rating for review in self.visible_reviews]
+            agg = {"total": sum(ratings), "count": len(ratings)}
+        else:
+            agg = self.reviews.filter(VISIBLE_REVIEW).aggregate(total=Sum("rating"), count=Count("id"))
         if not agg["count"]:
             return "리뷰 없음"
         average = (Decimal(agg["total"]) / Decimal(agg["count"])).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
