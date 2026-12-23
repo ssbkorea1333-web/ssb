@@ -30,7 +30,7 @@ class ProductListTest(TestCase):
 
 
 class VisibleProductTest(ProductListTest):
-    # 판매 중인 상품만 목록에 보인다
+    # 판매 중인 상품만 목록에 보인다 · F-CATALOG-001 · T-CATALOG-001-FUNC-001
     def test_r1_inactive_product_is_hidden(self):
         for i in range(1, 6):
             make_product(f"판매 상품 {i}", self.cake)
@@ -43,7 +43,7 @@ class VisibleProductTest(ProductListTest):
 
 
 class OrderTest(ProductListTest):
-    # 종류 순서대로, 같은 종류 안에서는 상품명 가나다순으로 나열한다
+    # 종류 순서대로, 같은 종류 안에서는 상품명 가나다순으로 나열한다 · F-CATALOG-002 · T-CATALOG-002-FUNC-001
     def test_r2_category_order_then_name(self):
         bread = make_category("식빵", "bread", display_order=2)
         make_product("우유 식빵", bread)
@@ -54,19 +54,19 @@ class OrderTest(ProductListTest):
 
 
 class IngredientTest(ProductListTest):
-    # 주요 재료는 가나다순 3개까지 보이고, 더 있으면 「외 N개」로 줄인다
+    # 주요 재료는 가나다순 3개까지 보이고, 더 있으면 「외 N개」로 줄인다 · F-CATALOG-003 · T-CATALOG-003-FUNC-001
     def test_r3_three_ingredients_are_all_shown(self):
         shown = self.cell("ingredients", ingredients=["호두", "버터", "달걀"])
 
         self.assertEqual(shown, "달걀, 버터, 호두")
 
-    # 주요 재료는 가나다순 3개까지 보이고, 더 있으면 「외 N개」로 줄인다
+    # 주요 재료는 가나다순 3개까지 보이고, 더 있으면 「외 N개」로 줄인다 · F-CATALOG-003 · T-CATALOG-003-FUNC-002
     def test_r3_four_ingredients_are_shortened(self):
         shown = self.cell("ingredients", ingredients=["호두", "버터", "설탕", "달걀"])
 
         self.assertEqual(shown, "달걀, 버터, 설탕 외 1개")
 
-    # 주요 재료는 가나다순 3개까지 보이고, 더 있으면 「외 N개」로 줄인다
+    # 주요 재료는 가나다순 3개까지 보이고, 더 있으면 「외 N개」로 줄인다 · F-CATALOG-003 · T-CATALOG-003-FUNC-003
     def test_r3_five_ingredients(self):
         shown = self.cell("ingredients", ingredients=["호두", "버터", "밀가루", "설탕", "달걀"])
 
@@ -74,7 +74,7 @@ class IngredientTest(ProductListTest):
 
 
 class StockTest(ProductListTest):
-    # 재고는 영업 중인 매장만 더하고, 0이면 「품절」로 보인다
+    # 재고는 영업 중인 매장만 더하고, 0이면 「품절」로 보인다 · F-CATALOG-004 · T-CATALOG-004-FUNC-001
     def test_r4_only_open_stores_are_added(self):
         first, second = make_store("본점"), make_store("강남점")
         closed = make_store("수원점", is_open=False)
@@ -84,7 +84,7 @@ class StockTest(ProductListTest):
 
         self.assertEqual(shown, "7개")
 
-    # 재고는 영업 중인 매장만 더하고, 0이면 「품절」로 보인다
+    # 재고는 영업 중인 매장만 더하고, 0이면 「품절」로 보인다 · F-CATALOG-004 · T-CATALOG-004-FUNC-002
     def test_r4_stock_only_in_closed_store_is_sold_out(self):
         opened, closed = make_store("본점"), make_store("수원점", is_open=False)
 
@@ -92,7 +92,7 @@ class StockTest(ProductListTest):
 
         self.assertEqual(shown, "품절")
 
-    # 재고는 영업 중인 매장만 더하고, 0이면 「품절」로 보인다
+    # 재고는 영업 중인 매장만 더하고, 0이면 「품절」로 보인다 · F-CATALOG-004 · T-CATALOG-004-FUNC-003
     def test_r4_one_left_is_not_sold_out(self):
         shown = self.cell("stock", stocks=[(make_store("본점"), 1)])
 
@@ -100,27 +100,27 @@ class StockTest(ProductListTest):
 
 
 class RatingTest(ProductListTest):
-    # 별점은 숨김 리뷰를 뺀 평균과 리뷰 수로 보이고, 없으면 「리뷰 없음」이다
+    # 별점은 숨김 리뷰를 뺀 평균과 리뷰 수로 보이고, 없으면 「리뷰 없음」이다 · F-CATALOG-005 · T-CATALOG-005-FUNC-001
     def test_r5_average_without_hidden_review_rounds_half_up(self):
         shown = self.cell("rating", reviews=[4, 4, 5, 4, (1, True)])
 
         self.assertEqual(shown, "4.3 (4)")
 
-    # 별점은 숨김 리뷰를 뺀 평균과 리뷰 수로 보이고, 없으면 「리뷰 없음」이다
+    # 별점은 숨김 리뷰를 뺀 평균과 리뷰 수로 보이고, 없으면 「리뷰 없음」이다 · F-CATALOG-005 · T-CATALOG-005-FUNC-002
     def test_r5_no_review(self):
         self.assertEqual(self.cell("rating"), "리뷰 없음")
 
-    # 별점은 숨김 리뷰를 뺀 평균과 리뷰 수로 보이고, 없으면 「리뷰 없음」이다
+    # 별점은 숨김 리뷰를 뺀 평균과 리뷰 수로 보이고, 없으면 「리뷰 없음」이다 · F-CATALOG-005 · T-CATALOG-005-FUNC-003
     def test_r5_only_hidden_review(self):
         self.assertEqual(self.cell("rating", reviews=[(1, True)]), "리뷰 없음")
 
-    # 별점은 숨김 리뷰를 뺀 평균과 리뷰 수로 보이고, 없으면 「리뷰 없음」이다
+    # 별점은 숨김 리뷰를 뺀 평균과 리뷰 수로 보이고, 없으면 「리뷰 없음」이다 · F-CATALOG-005 · T-CATALOG-005-FUNC-004
     def test_r5_one_review(self):
         self.assertEqual(self.cell("rating", reviews=[5]), "5.0 (1)")
 
 
 class LinkTest(ProductListTest):
-    # 상품명을 누르면 그 상품의 상세 화면으로 간다
+    # 상품명을 누르면 그 상품의 상세 화면으로 간다 · F-CATALOG-006 · T-CATALOG-006-FUNC-001
     def test_r6_name_links_to_detail(self):
         make_product("딸기 케이크", self.cake, slug="cake-001")
 
@@ -131,7 +131,7 @@ class LinkTest(ProductListTest):
 
 
 class FreshValueTest(ProductListTest):
-    # 재고 · 리뷰를 바꾸면 다음 요청에 바로 보인다
+    # 재고 · 리뷰를 바꾸면 다음 요청에 바로 보인다 · F-CATALOG-007 · T-CATALOG-007-FUNC-001
     def test_r7_changed_stock_is_shown_on_next_request(self):
         first, second = make_store("본점"), make_store("강남점")
         product = make_product("호두 롤", self.cake, stocks=[(first, 3), (second, 4)])
@@ -141,7 +141,7 @@ class FreshValueTest(ProductListTest):
 
         self.assertEqual(self.rows()[0]["stock"], "12개")
 
-    # 재고 · 리뷰를 바꾸면 다음 요청에 바로 보인다
+    # 재고 · 리뷰를 바꾸면 다음 요청에 바로 보인다 · F-CATALOG-007 · T-CATALOG-007-FUNC-002
     def test_r7_new_review_is_shown_on_next_request(self):
         product = make_product("호두 롤", self.cake, reviews=[4])
         self.assertEqual(self.rows()[0]["rating"], "4.0 (1)")
@@ -157,17 +157,17 @@ class DetailRatingTest(ProductListTest):
         html = self.client.get("/products/cake-001/").content.decode("utf-8")
         return " ".join(DETAIL_RATING.search(html).group(1).split())
 
-    # 상품 상세의 별점도 목록과 같게 보인다
+    # 상품 상세의 별점도 목록과 같게 보인다 · F-CATALOG-008 · T-CATALOG-008-FUNC-001
     def test_r8_detail_rating(self):
         self.assertEqual(self.detail_rating([4, 4, 5, 4, (1, True)]), "4.3 (4)")
 
-    # 상품 상세의 별점도 목록과 같게 보인다
+    # 상품 상세의 별점도 목록과 같게 보인다 · F-CATALOG-008 · T-CATALOG-008-FUNC-002
     def test_r8_detail_without_review(self):
         self.assertEqual(self.detail_rating([]), "리뷰 없음")
 
 
 class CategoryFilterTest(ProductListTest):
-    # 종류를 고르면 그 종류의 상품만 보인다
+    # 종류를 고르면 그 종류의 상품만 보인다 · F-CATALOG-009 · T-CATALOG-009-FUNC-001
     def test_r9_selected_category_only(self):
         bread = make_category("식빵", "bread", display_order=2)
         make_product("호두 롤", self.cake)
@@ -181,7 +181,7 @@ class RowCountTest(ProductListTest):
     def count_text(self, url):
         return ROW_COUNT.search(self.client.get(url).content.decode("utf-8")).group(1)
 
-    # 목록 제목 옆의 「N개」가 보이는 줄 수와 같다
+    # 목록 제목 옆의 「N개」가 보이는 줄 수와 같다 · F-CATALOG-010 · T-CATALOG-010-FUNC-001
     def test_r10_count_matches_rows(self):
         bread = make_category("식빵", "bread", display_order=2)
         make_product("호두 롤", self.cake)
@@ -194,7 +194,7 @@ class RowCountTest(ProductListTest):
 
 
 class CategoryAndPriceTest(ProductListTest):
-    # 각 줄의 종류 이름과 정가가 그 상품의 값으로 보인다
+    # 각 줄의 종류 이름과 정가가 그 상품의 값으로 보인다 · F-CATALOG-011 · T-CATALOG-011-FUNC-001
     def test_r11_category_name_and_price(self):
         bread = make_category("식빵", "bread", display_order=2)
         make_product("호두 롤", self.cake, price=4350)
