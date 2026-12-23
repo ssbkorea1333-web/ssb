@@ -1,0 +1,12 @@
+{
+  "name": "claude-code-playground-mods",
+  "owner": { "name": "Claude Code DevRel" },
+  "metadata": { "description": "anthropics/claude-code-playground (569c528)의 replay-theater 로컬 사본" },
+  "plugins": [
+    {
+      "name": "replay-theater",
+      "source": "./replay-theater",
+      "description": "Step through the file edits Claude made in the last turn, one diff at a time."
+    }
+  ]
+}
